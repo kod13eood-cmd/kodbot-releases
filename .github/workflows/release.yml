@@ -48,6 +48,7 @@ jobs:
           - Windows Solo now adds the bundled OpenCode to the user PATH and runs its sign-in from the bundled executable. Free models work immediately; sign-in is optional for paid models.
           - Gateway: failed browser logins return to the form with an error, and signed-in users can change their own password in Settings → Account.
           - The queued-message panel sits above the composer in normal flow and stays collapsed until opened, so it cannot cover the chat.
+          - Failed scheduled runs can be closed from the needs-you strip with X; Open clears the whole routine reminder group. Approvals and questions remain until answered.
           - Windows installers now list **Kod 13 Ltd** as Publisher; the Linux deb maintainer uses the same legal name.
           - Windows and Android app icons now use the same mint K monogram as Linux. Android is 0.1.30 (versionCode 31).
           - A fresh install asks KodBot Solo vs Business again; updates keep the saved choice.
