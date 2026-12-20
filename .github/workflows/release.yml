@@ -37,12 +37,10 @@ jobs:
           NOTES="$(cat <<EOF
           KodBot ${VERSION}
 
-          This release makes Stop dependable and stops runaway turns: a second **Stop** press force-kills the running turn immediately, Stop reaches the task that is actually running even after switching tasks, and a hard 30-minute active-work ceiling bounds any looping turn. Android stays at 0.1.32 (versionCode 33) — no native changes; the improvements apply through the same endpoint.
+          This release fixes the Local VM viewer in the Linux desktop app when connected through an organization gateway: the preview worked, but opening the VNC screen failed because the gateway did not tunnel WebSocket upgrades. Android stays at 0.1.32 (versionCode 33) — no native changes.
 
-          - **Emergency stop:** pressing **Stop** again within 5 seconds while a bot is still working escalates from the cooperative cancel (with grace period) to an immediate process-tree kill (CLI, shell commands and child tools), settles the turn as cancelled right away, and drops queued sends/delegations so nothing auto-starts behind it.
-          - **Stop finds the live turn:** interrupting a bot sweeps every active task thread, busy room and detached routine task across engines, not only the currently selected task.
-          - **Runaway ceiling + visible repeats:** turns are stopped after 30 minutes of active work (approval waits don't count); OpenCode tool chips now show the real command/path/URL delivered in ACP `tool_call_update`s, so repeated calls are counted and flagged in the transcript.
-          - **Gateway host fix:** allowed-host matching is hostname-based and port-insensitive, so the same host with or without the gateway port no longer returns `403 forbidden host` on generated page links.
+          - **Local VM viewer through the gateway:** authenticated WebSocket upgrades for `/api/local-computer/viewer/...` are now tunneled over loopback to the user's harness, with the same Host/Origin validation and cookie/auth stripping as the HTTP proxy; anonymous, wrong-host/origin (or wrong-origin) and non-viewer upgrades are rejected.
+          - **VNC blacklist resilience:** new Local VM images disable TigerVNC's per-IP blacklist, so a few aborted connections through the container's loopback noVNC proxy can no longer lock the viewer out for everyone.
           - Linux: AppImage + deb (x64). Windows: unsigned NSIS installer (SmartScreen: More info -> Run anyway). macOS: separate signed/notarized flow.
 
           EOF
