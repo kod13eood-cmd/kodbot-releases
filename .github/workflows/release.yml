@@ -37,12 +37,12 @@ jobs:
           NOTES="$(cat <<EOF
           KodBot ${VERSION}
 
-          This release brings the desktop-style bot menu and developer mode to the native Android companion, with narrow phone-safe companion and gateway routes for the new bot actions. Desktop and server behaviour otherwise stays as in 0.1.70.
+          This release makes Stop dependable and stops runaway turns: a second **Stop** press force-kills the running turn immediately, Stop reaches the task that is actually running even after switching tasks, and a hard 30-minute active-work ceiling bounds any looping turn. Android stays at 0.1.32 (versionCode 33) — no native changes; the improvements apply through the same endpoint.
 
-          - **Android 0.1.32 (versionCode 33):** the bot 3-dot menu keeps **Tasks**, **Pages** and **Search in chat** and adds the desktop bot actions: **Pin / Unpin**, **Make / Remove Chief of Staff** (disabled without a coordinating engine), **Create team / Leave team**, **Mark as Unread**, **Edit Profile** (name, title, description, role, color, shape), **Duplicate**, **Copy conversation ID**, **Archive**, and **Delete** with a confirmation dialog.
-          - **Phone-safe routes:** `PATCH /api/bots/:id/profile` accepts only presentation/menu fields (execution policy, workspace, computer and integrations stay closed), `POST /api/bots/:id/duplicate` copies the desktop profile/routing fields, and `DELETE /api/bots/:id` backs the confirmed phone delete. Companion and gateway allowlists updated with route tests.
-          - **Developer mode** in Settings → Preferences persists on the phone and reveals technical chat details: current-task token totals (input/output/total, turns, cost, Auto route) and working folder; the live reasoning/thinking stream over SSE while a turn runs; and raw tool/shell commands as monospace chips with running/ok/failed state. The calm view hides raw tool calls but keeps handoffs and errors visible, matching desktop.
-          - All new Android copy is localized in English and Bulgarian.
+          - **Emergency stop:** pressing **Stop** again within 5 seconds while a bot is still working escalates from the cooperative cancel (with grace period) to an immediate process-tree kill (CLI, shell commands and child tools), settles the turn as cancelled right away, and drops queued sends/delegations so nothing auto-starts behind it.
+          - **Stop finds the live turn:** interrupting a bot sweeps every active task thread, busy room and detached routine task across engines, not only the currently selected task.
+          - **Runaway ceiling + visible repeats:** turns are stopped after 30 minutes of active work (approval waits don't count); OpenCode tool chips now show the real command/path/URL delivered in ACP `tool_call_update`s, so repeated calls are counted and flagged in the transcript.
+          - **Gateway host fix:** allowed-host matching is hostname-based and port-insensitive, so the same host with or without the gateway port no longer returns `403 forbidden host` on generated page links.
           - Linux: AppImage + deb (x64). Windows: unsigned NSIS installer (SmartScreen: More info -> Run anyway). macOS: separate signed/notarized flow.
 
           EOF
