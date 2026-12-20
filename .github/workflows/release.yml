@@ -37,16 +37,14 @@ jobs:
           NOTES="$(cat <<EOF
           KodBot ${VERSION}
 
-          This release brings the redesigned native Android companion and the phone-safe allowlist routes it uses. Desktop and server behaviour is unchanged from 0.1.69.
+          This release brings the desktop-style bot menu and developer mode to the native Android companion, with narrow phone-safe companion and gateway routes for the new bot actions. Desktop and server behaviour otherwise stays as in 0.1.70.
 
-          - **Android 0.1.31 (versionCode 32):** four-tab native shell — Chats, Plan, Activity and Settings — in the dark KodBot identity with a mint accent, plus persisted System / Dark / Light themes.
-          - **Chats:** search icon next to notifications opens full-screen search across bots, rooms and transcripts; results jump to the exact message with scroll and highlight. Grouped working/rooms/teams lists, filter chips, needs-you banner, notifications sheet and new-bot FAB.
-          - **Plan:** upcoming schedules by day, week strip and month calendar, run history, and a bottom-sheet routine editor (once, daily, interval, weekdays, window, duration, CREW or Cloud VM, run now, pause, delete).
-          - **Activity:** one timeline for routine runs, webhooks, delegations and live busy turns with attention/running/done filters, detail sheet (open chat, cancel run, run again) and a bottom-nav attention badge.
-          - **Settings:** searchable grouped home with Connection, Preferences, Notifications, Models & engines, Teams, Knowledge, Voice, Usage & limits, Updates and About subpages; read-only usage/cap visibility for this month and a selected bot.
-          - **Chat polish:** model/status header, task chip, message avatars, day separators and in-chat message search. All new Android copy is localized in English and Bulgarian.
-          - **Companion and gateway allowlists:** paired phones may now read, create, edit, pause, run and cancel routines, mark runs seen, and read jobs, usage caps and about. Webhooks, API keys and host settings remain on the computer and the new APK expects the updated allowlist.
+          - **Android 0.1.32 (versionCode 33):** the bot 3-dot menu keeps **Tasks**, **Pages** and **Search in chat** and adds the desktop bot actions: **Pin / Unpin**, **Make / Remove Chief of Staff** (disabled without a coordinating engine), **Create team / Leave team**, **Mark as Unread**, **Edit Profile** (name, title, description, role, color, shape), **Duplicate**, **Copy conversation ID**, **Archive**, and **Delete** with a confirmation dialog.
+          - **Phone-safe routes:** `PATCH /api/bots/:id/profile` accepts only presentation/menu fields (execution policy, workspace, computer and integrations stay closed), `POST /api/bots/:id/duplicate` copies the desktop profile/routing fields, and `DELETE /api/bots/:id` backs the confirmed phone delete. Companion and gateway allowlists updated with route tests.
+          - **Developer mode** in Settings → Preferences persists on the phone and reveals technical chat details: current-task token totals (input/output/total, turns, cost, Auto route) and working folder; the live reasoning/thinking stream over SSE while a turn runs; and raw tool/shell commands as monospace chips with running/ok/failed state. The calm view hides raw tool calls but keeps handoffs and errors visible, matching desktop.
+          - All new Android copy is localized in English and Bulgarian.
           - Linux: AppImage + deb (x64). Windows: unsigned NSIS installer (SmartScreen: More info -> Run anyway). macOS: separate signed/notarized flow.
+
           EOF
           )"
           code=$(curl -sS -o /tmp/existing.json -w '%{http_code}' \
