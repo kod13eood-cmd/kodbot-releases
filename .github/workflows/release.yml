@@ -40,11 +40,12 @@ jobs:
           NOTES="$(cat <<'EOF'
           KodBot {{VERSION}}
 
-          This release adds message forwarding between bots and makes multi-bot teamwork dependable: teams get a shared room automatically, and busy teammates wait instead of failing or being skipped. Android stays at 0.1.32 (versionCode 33) — no native changes; the team communication improvements apply through the harness.
+          This release fixes multi-bot teamwork in team rooms: long-running teammate turns are no longer killed at 5 minutes, and a teammate's reply is delivered back to the bot that asked so the team keeps working instead of stalling. Android stays at 0.1.32 (versionCode 33) — no native changes; the improvements apply through the harness.
 
-          - **Forward a message to another bot:** hover a message on desktop, press the forward arrow, pick a bot and add an optional note. The original message is copied into the target bot's chat with a **Forwarded from @Name** header, attribution preamble, and your note; an idle bot starts right away and a busy bot queues behind its current turn.
-          - **Shared team rooms:** creating a team creates its shared room, bots post there with the `post_to_team` tool, `@Name` mentions wake teammates, and `team_status` reports the room. A busy teammate waits up to 15 minutes for the current turn instead of being silently skipped.
-          - **Reliable bot teamwork:** `ask_bot` waits up to 90 seconds for a busy peer before returning a busy note, and `delegate_bot` waits up to 15 minutes instead of cancelling the handoff. Peer turns are told their final reply is returned automatically, so they no longer claim the agents tools are missing.
+          - **Room turns get the full time budget:** room turns now use the same 30-minute active-work ceiling (20-minute silence watchdog) as ordinary turns instead of a hard-coded 5-minute kill, so multi-minute test suites and headless browser runs can finish and report results.
+          - **Replies wake the sender:** when a bot posts into its team room with `post_to_team` and a mentioned teammate replies, the sender is automatically woken in its own chat with the reply (or failure), a chip linking to the room, and its agents tools, so it can send the next instruction or report the result. Automatic handoffs pause after 12 consecutive rounds until a human message resets the chain.
+          - **`ask_bot` waits for real work:** the reply ceiling is now 20 minutes instead of 4; a peer that is still running returns a "still working" note rather than a fake timeout reply, and the agents MCP proxy no longer hits the 5-minute fetch headers timeout.
+          - **Room queue resilience:** messages arriving while an interrupted room turn is still settling wait for it instead of being dropped; room prompts tell teammates their reply is delivered automatically and to give a concrete result.
           - Linux: AppImage + deb (x64). Windows: unsigned NSIS installer (SmartScreen: More info -> Run anyway). macOS: separate signed/notarized flow.
 
           EOF
