@@ -40,12 +40,11 @@ jobs:
           NOTES="$(cat <<'EOF'
           KodBot {{VERSION}}
 
-          This release fixes multi-bot teamwork in team rooms: long-running teammate turns are no longer killed at 5 minutes, and a teammate's reply is delivered back to the bot that asked so the team keeps working instead of stalling. Android stays at 0.1.32 (versionCode 33) — no native changes; the improvements apply through the harness.
+          This release closes the remaining multi-bot communication gaps: bots can read room and channel history, `ask_bot` replies survive an interrupted turn, and every room member is woken when a new room message or teammate result arrives. Android stays at 0.1.32 (versionCode 33) — no native changes; the improvements apply through the harness.
 
-          - **Room turns get the full time budget:** room turns now use the same 30-minute active-work ceiling (20-minute silence watchdog) as ordinary turns instead of a hard-coded 5-minute kill, so multi-minute test suites and headless browser runs can finish and report results.
-          - **Replies wake the sender:** when a bot posts into its team room with `post_to_team` and a mentioned teammate replies, the sender is automatically woken in its own chat with the reply (or failure), a chip linking to the room, and its agents tools, so it can send the next instruction or report the result. Automatic handoffs pause after 12 consecutive rounds until a human message resets the chain.
-          - **`ask_bot` waits for real work:** the reply ceiling is now 20 minutes instead of 4; a peer that is still running returns a "still working" note rather than a fake timeout reply, and the agents MCP proxy no longer hits the 5-minute fetch headers timeout.
-          - **Room queue resilience:** messages arriving while an interrupted room turn is still settling wait for it instead of being dropped; room prompts tell teammates their reply is delivered automatically and to give a concrete result.
+          - **Readable room history:** new `list_rooms` and `read_room` agent tools list every room and `A ⇄ B` channel a bot belongs to and read recent messages from any of them (the team room is the default). A bot can catch up on room chat or recover a peer reply after an interrupted turn.
+          - **Durable `ask_bot` replies:** each peer answer is now also stored in the asking bot's transcript, marked as peer text with the channel id, so an interrupted or watchdog-stopped turn does not lose what the peer answered; the tool output links the exchange channel for `read_room`.
+          - **Room members wake on new messages:** when a room receives a new message or a teammate finishes a room turn, every non-speaking bot member is woken in its own chat with a durable room update, a room-linked chip and its agents tools — not only the mentioned bot. Automatic wakes pause after 12 consecutive rounds until a human message resets the chain.
           - Linux: AppImage + deb (x64). Windows: unsigned NSIS installer (SmartScreen: More info -> Run anyway). macOS: separate signed/notarized flow.
 
           EOF
