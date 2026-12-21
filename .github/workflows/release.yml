@@ -34,8 +34,11 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           VERSION="${TAG#v}"
           API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-          NOTES="$(cat <<EOF
-          KodBot ${VERSION}
+          # Single-quoted heredoc: release notes are literal text, so backticks
+          # (and $ signs) are never executed by the shell. {{VERSION}} is
+          # substituted after the heredoc closes.
+          NOTES="$(cat <<'EOF'
+          KodBot {{VERSION}}
 
           This release adds message forwarding between bots and makes multi-bot teamwork dependable: teams get a shared room automatically, and busy teammates wait instead of failing or being skipped. Android stays at 0.1.32 (versionCode 33) — no native changes; the team communication improvements apply through the harness.
 
@@ -46,6 +49,7 @@ jobs:
 
           EOF
           )"
+          NOTES="${NOTES//\{\{VERSION\}\}/${VERSION}}"
           code=$(curl -sS -o /tmp/existing.json -w '%{http_code}' \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
